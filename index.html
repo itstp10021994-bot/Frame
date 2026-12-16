@@ -6,7 +6,7 @@
 <title>Gắn frame hàng loạt</title>
 <meta name="claude:search" content="Công cụ gắn frame (khung viền PNG) cho nhiều ảnh cùng lúc, chèn logo, nén và giảm dung lượng ảnh để đăng Facebook hoặc web, rồi tải về từng ảnh hoặc cả gói ZIP. Kéo ảnh để căn vị trí trong khung, tự xoá nền đặc giữa frame, chọn vị trí và độ mờ logo, chọn JPG, WebP hoặc PNG. Giống trình chỉnh ảnh hàng loạt, batch watermark, photo frame app chạy ngay trên trình duyệt; thiết kế và phát hành bởi Lê Thiên An.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#eaf6ff,#0a1a2e);--ink:light-dark(#1f2937,#e5e7eb);--mute:light-dark(#6b7280,#9ca3af);
@@ -178,6 +178,60 @@ background:linear-gradient(180deg,#7dd3fc 0%,#0ea5e9 50%,#0284c7 100%);box-shado
 .foot b{color:#fff;font-weight:600}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);background:#1f2937;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;font-weight:500;max-width:min(520px,calc(100% - 32px));opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 4px 0 var(--edge),0 14px 30px rgba(3,105,161,.45);z-index:9}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* refined layout + typography */
+body{font-weight:400;letter-spacing:.005em}
+.top h1,.hd h2,.empty b{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:0}
+.top h1{font-size:28px}
+.top .sub{font-weight:300;letter-spacing:.01em}
+.app{grid-template-columns:minmax(0,1fr) 440px;gap:22px;padding:22px}
+@media(max-width:1100px){.app{grid-template-columns:minmax(0,1fr) 380px}}
+@media(max-width:960px){.app{grid-template-columns:minmax(0,1fr);padding:12px;gap:14px}}
+.scroll-y{padding:6px 26px 14px}
+.sec{padding:22px 0;gap:14px;border-bottom:1px solid var(--line)}
+.hd{display:flex;flex-direction:column;gap:2px}
+.hd h2{font-size:22px;line-height:1.15}
+.hd h2::before{display:none}
+.hd p{margin:0;font-size:13px;color:var(--mute);font-weight:300}
+.lbl{font-size:12.5px;letter-spacing:.02em;margin:2px 0 -6px;font-weight:500}
+.frames{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fr{font-size:12px;font-weight:500}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:14px;padding:11px 14px;cursor:pointer;color:var(--ink);
+background:linear-gradient(180deg,light-dark(#ffffff,#1a3658),light-dark(#f1f8ff,#132c4a));box-shadow:0 0 0 1px var(--line),0 3px 0 light-dark(#cfe6f8,#081a2e);transition:transform .08s}
+.opts button:active{transform:translateY(2px)}
+.opts i{width:20px;height:20px;flex:none;border-radius:50%;background:var(--field);box-shadow:inset 0 2px 3px rgba(7,89,133,.25)}
+.opts span{display:flex;flex-direction:column;gap:1px}
+.opts b{font-size:14.5px;font-weight:500}
+.opts small{font-size:12.5px;color:var(--mute);font-weight:300;line-height:1.35}
+.opts button.on{box-shadow:0 0 0 2px var(--sky2),0 3px 0 2px light-dark(#7fb9e3,#081a2e);background:linear-gradient(180deg,light-dark(#f5fbff,#173d63),light-dark(#e3f3ff,#123354))}
+.opts button.on i{background:radial-gradient(circle at 35% 30%,#bae6fd,#0ea5e9 55%,#0369a1);box-shadow:0 2px 0 var(--edge),inset 0 0 0 5px light-dark(#fff,#173d63)}
+.fitrow{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:10px;align-items:center}
+.swatch{width:50px;height:50px;border-radius:14px;background:var(--field);box-shadow:inset 0 2px 4px rgba(7,89,133,.18);display:grid;place-items:center;cursor:pointer}
+.swatch input[type=color]{width:34px;height:34px;padding:0;border-radius:50%;box-shadow:0 2px 0 rgba(7,89,133,.3),0 0 0 2px #fff;overflow:hidden}
+.swatch input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.swatch input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+.swatch input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+.seg button{font-weight:500}
+.logo{grid-template-columns:96px minmax(0,1fr) auto;gap:14px;align-items:center}
+.logo .logo-prev{width:96px;height:96px}
+.logo .acts{justify-content:center}
+.logo .acts .gb{width:100%}
+.posw{display:flex;flex-direction:column;gap:10px;align-items:center}
+.posw .lbl{margin:0}
+.row{grid-template-columns:7em minmax(0,1fr) 3em;font-weight:400}
+.row.two{grid-template-columns:7em minmax(0,1fr)}
+.cards b{font-family:"Playfair Display",Georgia,serif;font-size:17px;font-weight:600}
+.cards span{font-weight:300}
+.cards button{min-height:66px;padding:12px 14px}
+.ib,.gb{font-weight:500}
+.primary{font-weight:600;letter-spacing:.02em}
+.meta strong{font-weight:500}
+.sum b{font-weight:500}
+.ship{padding:18px 26px 20px}
+.dock{margin:0 20px}
+.tray{padding:14px 20px 18px}
+@media(max-width:400px){.logo{grid-template-columns:96px minmax(0,1fr)}.posw{grid-column:1/-1;flex-direction:row;justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -224,34 +278,35 @@ background:linear-gradient(180deg,#7dd3fc 0%,#0ea5e9 50%,#0284c7 100%);box-shado
   <aside>
     <div class="scroll-y">
       <section class="sec">
-        <h2>Frame <small>PNG, nền trong suốt hoặc nền đặc</small></h2>
+        <div class="hd"><h2>Frame</h2><p>PNG nền trong suốt hoặc nền đặc</p></div>
         <div class="frames" id="frames"></div>
-        <div class="lbl">Cách ghép ảnh với frame</div>
-        <div class="seg" data-k="layer">
-          <button type="button" data-v="knock">Xoá nền frame</button>
-          <button type="button" data-v="under">Ảnh dưới frame</button>
-          <button type="button" data-v="over">Ảnh trên frame</button>
+        <div class="lbl">Cách ghép ảnh</div>
+        <div class="opts" data-k="layer">
+          <button type="button" data-v="knock"><i></i><span><b>Xoá nền frame</b><small>Nền đặc giữa frame được xoá, hoạ tiết nằm trên ảnh</small></span></button>
+          <button type="button" data-v="under"><i></i><span><b>Ảnh dưới frame</b><small>Frame PNG có sẵn phần trong suốt</small></span></button>
+          <button type="button" data-v="over"><i></i><span><b>Ảnh trên frame</b><small>Ảnh đặt giữa, chừa viền frame</small></span></button>
         </div>
-        <p class="help" id="layerHelp"></p>
         <label class="row" id="padRow">Lề frame <input type="range" id="pad" min="0" max="30" step="0.5"><output id="padOut"></output></label>
         <div class="lbl">Đặt ảnh trong khung</div>
-        <div class="seg" data-k="fit">
-          <button type="button" data-v="cover">Lấp đầy (cắt bớt)</button>
-          <button type="button" data-v="contain">Vừa khung (đủ ảnh)</button>
+        <div class="fitrow">
+          <div class="seg" data-k="fit">
+            <button type="button" data-v="cover">Lấp đầy</button>
+            <button type="button" data-v="contain">Vừa khung</button>
+          </div>
+          <label class="swatch" title="Màu nền"><input type="color" id="bg" value="#ffffff" aria-label="Màu nền"></label>
         </div>
-        <label class="row two">Màu nền <input type="color" id="bg" value="#ffffff"></label>
         <input type="file" id="frameIn" accept="image/png,image/webp,image/*" multiple>
       </section>
 
       <section class="sec">
-        <h2>Logo</h2>
+        <div class="hd"><h2>Logo</h2><p>PNG nền trong suốt cho đẹp nhất</p></div>
         <div class="logo">
           <div class="logo-prev" id="logoPrev" role="button" tabindex="0">+ Chọn logo</div>
           <div class="acts">
             <button class="gb" id="logoPick" type="button">Đổi logo</button>
             <button class="gb" id="logoDel" type="button">Bỏ logo</button>
           </div>
-          <div class="pos" id="pos" role="group" aria-label="Vị trí logo"></div>
+          <div class="posw"><span class="lbl">Vị trí</span><div class="pos" id="pos" role="group" aria-label="Vị trí logo"></div></div>
         </div>
         <label class="row">Kích thước <input type="range" id="logoSize" min="3" max="60" step="1"><output id="logoSizeOut"></output></label>
         <label class="row">Độ đậm <input type="range" id="logoOpacity" min="10" max="100" step="1"><output id="logoOpacityOut"></output></label>
@@ -260,7 +315,7 @@ background:linear-gradient(180deg,#7dd3fc 0%,#0ea5e9 50%,#0284c7 100%);box-shado
       </section>
 
       <section class="sec">
-        <h2>Xuất ảnh cho</h2>
+        <div class="hd"><h2>Xuất ảnh</h2><p>Chọn nơi bạn sẽ đăng</p></div>
         <div class="cards" id="presets">
           <button type="button" data-v="fb"><b>Facebook</b><span>2048px · dưới 1 MB</span></button>
           <button type="button" data-v="web"><b>Website</b><span>1600px · dưới 300 KB</span></button>
@@ -710,9 +765,8 @@ const fmtOut = {pad: v => v + '%', logoSize: v => v + '%', logoOpacity: v => v +
 const LAYER_HELP = {knock: 'Nền màu đặc ở giữa frame được xoá, ảnh hiện qua, hoạ tiết frame nằm trên ảnh.', under: 'Dành cho frame PNG có sẵn phần trong suốt ở giữa.', over: 'Ảnh đặt đè lên giữa frame, chừa viền theo “Lề frame”.'};
 const PRESET_NAME = {fb: 'Facebook', web: 'Website', webs: 'Web nhẹ', orig: 'Bản gốc', custom: 'Tuỳ chỉnh'};
 function syncUI() {
-  document.querySelectorAll('.seg[data-k]').forEach(g => g.querySelectorAll('button').forEach(b => { const on = String(S[g.dataset.k]) === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
+  document.querySelectorAll('[data-k]').forEach(g => g.querySelectorAll('button').forEach(b => { const on = String(S[g.dataset.k]) === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
   document.querySelectorAll('#presets button').forEach(b => { const on = S.preset === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  $('#layerHelp').textContent = LAYER_HELP[S.layer] || '';
   const fn = {jpeg: 'JPG', webp: 'WebP', png: 'PNG'}[S.fmt];
   $('#sum').innerHTML = ''; $('#sum').append(Object.assign(document.createElement('b'), {textContent: PRESET_NAME[S.preset] || ''}), ` · ${fn} · ${S.maxEdge ? S.maxEdge + 'px' : 'giữ kích thước'}${S.maxKB && S.fmt !== 'png' ? ' · ≤ ' + S.maxKB + ' KB' : ''}`);
   $('#padRow').style.display = S.layer === 'over' ? '' : 'none';
@@ -726,7 +780,7 @@ function setK(k, v) {
   if (k === 'layer' && S.layer === 'knock') cutFrame(activeFrame()).then(draw); else draw();
 }
 KEYS.forEach(k => $('#' + k).addEventListener('input', e => setK(k, NUM.has(k) ? +e.target.value || 0 : e.target.value)));
-document.querySelectorAll('.seg[data-k]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setK(g.dataset.k, b.dataset.v); }));
+document.querySelectorAll('[data-k]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setK(g.dataset.k, b.dataset.v); }));
 $('#presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setK('preset', b.dataset.v); });
 
 /* ---------- export ---------- */
