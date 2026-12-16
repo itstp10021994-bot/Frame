@@ -11,3 +11,6 @@ Thiết kế và phát hành bởi Lê Thiên An.
 - Tải một ảnh hoặc cả gói ZIP
 
 Dùng: mở `index.html` bằng Chrome/Edge/Safari, hoặc bật GitHub Pages cho repo.
+
+---
+© 2026 Lê Thiên An. Bảo lưu mọi quyền.
