@@ -643,6 +643,7 @@ async function samplePhoto(w, h, sky, sun, hills, name) {
   if (!frames.length) { frames.push(await sampleFrame()); frameId = 'sample'; }
   const lb = await get('logo'); if (lb) { try { await setLogo(lb); } catch (e) {} }
   renderFrames();
+  autoLayer(false);
   if (S.layer === 'knock') await cutFrame(activeFrame());
   if (!photos.length) {
     photos.push(await samplePhoto(1600, 1200, ['#7fc3e8', '#f4d9b0'], '#fff4c2', ['#6f8f5a', '#46643c', '#2e4428'], 'anh-mau-1.jpg'));
