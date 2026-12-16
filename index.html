@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gắn frame hàng loạt</title>
+<meta name="claude:search" content="Công cụ gắn frame (khung viền PNG) cho nhiều ảnh cùng lúc, chèn logo, nén và giảm dung lượng ảnh để đăng Facebook hoặc web, rồi tải về từng ảnh hoặc cả gói ZIP. Kéo ảnh để căn vị trí trong khung, chọn vị trí và độ mờ logo, chọn định dạng JPG, WebP hoặc PNG. Giống một trình chỉnh ảnh hàng loạt, batch watermark và photo frame app chạy ngay trên trình duyệt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededea);--mute:light-dark(#55554f,#a5a5a0);--plane:light-dark(#d8d8d4,#262624);--line:light-dark(#c2c2bc,#3b3b38);--field:light-dark(#ffffff,#121211);--acc:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:600;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);font-size:14px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{border-left:0!important;border-top:1px solid var(--line)}}
+.stage{background:var(--plane);padding:16px;display:flex;flex-direction:column;gap:12px}
+.view{position:relative;height:min(66vh,780px);min-height:320px;display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none}
+.view.drag{cursor:grabbing}
+.view.over{outline:3px dashed var(--ink);outline-offset:-8px}
+#cv{display:block;box-shadow:0 1px 2px rgba(0,0,0,.2),0 12px 40px rgba(0,0,0,.18);background:repeating-conic-gradient(#ccc 0 25%,#eee 0 50%) 0 0/20px 20px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.bar .grow{flex:1 1 160px}
+.info{font-size:14px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:0}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.thumb{flex:none;width:76px;height:76px;position:relative;border:2px solid transparent;border-radius:6px;overflow:hidden;padding:0;background:var(--bg);cursor:pointer;scroll-snap-align:start}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.on{border-color:var(--ink)}
+.thumb .x,.fr .x{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font:600 14px/22px sans-serif;cursor:pointer;padding:0}
+.add{flex:none;width:76px;height:76px;border:2px dashed var(--ink);border-radius:6px;display:grid;place-items:center;text-align:center;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;color:var(--ink)}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+aside{padding:20px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:22px}
+section.box{display:flex;flex-direction:column;gap:12px}
+h2{margin:0;font-size:19px;line-height:1.2;font-weight:600}
+h2 small{font-weight:400;color:var(--mute);font-size:14px;margin-left:6px}
+label.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;align-items:center;gap:10px;font-size:15px}
+label.row output{font-size:14px;color:var(--mute);text-align:right}
+label.row.two{grid-template-columns:7.5em minmax(0,1fr)}
+select,input[type=number],input[type=text]{width:100%;min-height:44px;font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink)}
+input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:4px}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:6px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.primary{background:var(--acc);color:#111;border-color:#111;width:100%;font-size:17px;min-height:52px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.primary:focus-visible{outline-color:#111}
+.frames{display:flex;flex-wrap:wrap;gap:8px}
+.fr{position:relative;width:72px;height:72px;border:2px solid var(--line);border-radius:6px;padding:0;cursor:pointer;background:repeating-conic-gradient(#ccc 0 25%,#eee 0 50%) 0 0/12px 12px;overflow:hidden;display:grid;place-items:center;color:#111;font-size:12px;font-weight:600;line-height:1.2}
+.fr img{width:100%;height:100%;object-fit:contain}
+.fr.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.fr.none{background:var(--field);color:var(--ink)}
+.fr.addf{border-style:dashed;border-color:var(--ink);background:var(--field);color:var(--ink)}
+.pos{display:grid;grid-template-columns:repeat(3,44px);gap:4px}
+.pos button{width:44px;height:44px;border:1px solid var(--line);background:var(--field);border-radius:4px;cursor:pointer;padding:0;display:grid;place-items:center}
+.pos button::after{content:"";width:10px;height:10px;border-radius:2px;background:var(--line)}
+.pos button.on{border-color:var(--ink)}.pos button.on::after{background:var(--ink)}
+.logo-row{display:flex;gap:12px;align-items:flex-start}
+.logo-prev{width:88px;height:88px;flex:none;border:1px solid var(--line);border-radius:6px;background:repeating-conic-gradient(#ccc 0 25%,#eee 0 50%) 0 0/12px 12px;display:grid;place-items:center;overflow:hidden;color:#555;font-size:12px;text-align:center}
+.logo-prev img{max-width:100%;max-height:100%}
+.prog{height:8px;background:var(--plane);border-radius:4px;overflow:hidden;display:none}
+.prog i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:15px;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.hint{position:absolute;inset:auto 0 4px;text-align:center;font-size:13px;color:var(--mute);pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gắn frame hàng loạt</h1>
+  <p>Ảnh được xử lý ngay trên máy bạn, không tải lên đâu cả.</p>
+</header>
+
+<div class="app">
+  <section class="stage" aria-label="Xem trước">
+    <div class="view" id="view">
+      <canvas id="cv" aria-label="Ảnh xem trước"></canvas>
+      <div class="hint" id="hint">Kéo ảnh để căn vị trí · lăn chuột để phóng to</div>
+    </div>
+    <div class="bar">
+      <label class="row grow" style="grid-template-columns:5em minmax(0,1fr) 3.4em">Phóng to <input type="range" id="zoom" min="0.3" max="3" step="0.01" value="1"><output id="zoomOut">100%</output></label>
+      <button class="btn sm" id="reset" type="button">Căn giữa</button>
+      <button class="btn sm" id="applyAll" type="button">Dùng vị trí này cho tất cả</button>
+      <button class="btn sm" id="dlOne" type="button">Tải ảnh này</button>
+    </div>
+    <div class="info" id="info">—</div>
+    <div class="strip" id="strip"></div>
+    <div class="bar">
+      <p class="note" id="sampleNote">Đang hiện ảnh và frame mẫu. Thêm ảnh của bạn để thay.</p>
+      <button class="btn sm" id="clearAll" type="button">Xoá hết ảnh</button>
+    </div>
+    <input type="file" id="photoIn" accept="image/*" multiple>
+  </section>
+
+  <aside>
+    <section class="box">
+      <h2>Frame <small>PNG có nền trong suốt</small></h2>
+      <div class="frames" id="frames"></div>
+      <label class="row two">Cách đặt ảnh
+        <select id="fit"><option value="cover">Lấp đầy khung (cắt bớt)</option><option value="contain">Vừa khung (giữ nguyên ảnh)</option></select>
+      </label>
+      <label class="row two">Màu nền <input type="color" id="bg" value="#ffffff"></label>
+      <input type="file" id="frameIn" accept="image/png,image/webp,image/*" multiple>
+    </section>
+
+    <section class="box">
+      <h2>Logo</h2>
+      <div class="logo-row">
+        <div class="logo-prev" id="logoPrev">Chưa có logo</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn sm" id="logoPick" type="button">Chọn logo</button>
+          <button class="btn sm" id="logoDel" type="button">Bỏ logo</button>
+        </div>
+        <div>
+          <div class="pos" id="pos" role="group" aria-label="Vị trí logo"></div>
+        </div>
+      </div>
+      <label class="row">Kích thước <input type="range" id="logoSize" min="3" max="60" step="1"><output id="logoSizeOut"></output></label>
+      <label class="row">Độ đậm <input type="range" id="logoOpacity" min="10" max="100" step="1"><output id="logoOpacityOut"></output></label>
+      <label class="row">Cách mép <input type="range" id="logoMargin" min="0" max="20" step="0.5"><output id="logoMarginOut"></output></label>
+      <input type="file" id="logoIn" accept="image/*">
+    </section>
+
+    <section class="box">
+      <h2>Xuất ảnh</h2>
+      <label class="row two">Dùng cho
+        <select id="preset">
+          <option value="fb">Facebook (2048px, ≤ 1 MB)</option>
+          <option value="web">Website (1600px, ≤ 300 KB)</option>
+          <option value="webs">Web nhẹ (1080px, ≤ 150 KB)</option>
+          <option value="orig">Giữ chất lượng gốc</option>
+          <option value="custom">Tuỳ chỉnh</option>
+        </select>
+      </label>
+      <label class="row two">Định dạng
+        <select id="fmt"><option value="jpeg">JPG</option><option value="webp">WebP (nhẹ hơn)</option><option value="png">PNG (không nén mất)</option></select>
+      </label>
+      <label class="row two">Cạnh dài tối đa
+        <select id="maxEdge"><option value="0">Giữ nguyên</option><option value="2560">2560 px</option><option value="2048">2048 px</option><option value="1600">1600 px</option><option value="1200">1200 px</option><option value="1080">1080 px</option><option value="800">800 px</option></select>
+      </label>
+      <label class="row">Chất lượng <input type="range" id="q" min="40" max="100" step="1"><output id="qOut"></output></label>
+      <label class="row two">Tối đa (KB)
+        <input type="number" id="maxKB" min="0" step="10" inputmode="numeric" placeholder="0 = không giới hạn">
+      </label>
+      <label class="row two">Tên file
+        <input type="text" id="prefix" placeholder="Tiền tố, ví dụ: shop_">
+      </label>
+      <button class="btn primary" id="exportAll" type="button">Xuất tất cả ảnh (ZIP)</button>
+      <div class="prog" id="prog"><i></i></div>
+      <p class="note" id="expNote">Mỗi ảnh được nén tự động cho tới khi nhỏ hơn mức tối đa.</p>
+    </section>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const PRESETS = {
+  fb:   {fmt:'jpeg', maxEdge:2048, q:88, maxKB:1000},
+  web:  {fmt:'webp', maxEdge:1600, q:82, maxKB:300},
+  webs: {fmt:'webp', maxEdge:1080, q:78, maxKB:150},
+  orig: {fmt:'jpeg', maxEdge:0,    q:95, maxKB:0}
+};
+const DEF = {fit:'cover', bg:'#ffffff', logoPos:'br', logoSize:16, logoOpacity:100, logoMargin:3, preset:'fb', ...PRESETS.fb, prefix:''};
+let S = {...DEF};
+try { Object.assign(S, JSON.parse(localStorage.getItem('frame-app-settings') || '{}')); } catch (e) {}
+const saveS = () => { try { localStorage.setItem('frame-app-settings', JSON.stringify(S)); } catch (e) {} };
+
+let photos = [];      // {id,name,file,w,h,thumb,adj:{z,x,y},sample}
+let cur = 0;
+let frames = [];      // {id,name,blob,bmp,w,h,url,sample}
+let frameId = null;
+let logo = null;      // {blob,bmp,url}
+let uid = 1;
+
+/* ---------- storage (IndexedDB, optional) ---------- */
+const idb = () => new Promise((res, rej) => {
+  const r = indexedDB.open('frame-app', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('kv');
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+});
+async function put(k, v) {
+  try { const db = await idb(); await new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch (e) {}
+}
+async function get(k) {
+  try { const db = await idb(); return await new Promise((res, rej) => { const r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); } catch (e) { return undefined; }
+}
+const saveFrames = () => { put('frames', frames.filter(f => !f.sample).map(({id, name, blob}) => ({id, name, blob}))); put('frameId', frameId); };
+
+/* ---------- toast ---------- */
+let tt;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3200); }
+
+/* ---------- drawing ---------- */
+const activeFrame = () => frames.find(f => f.id === frameId) || null;
+function baseSize(p) { const f = activeFrame(); return f ? [f.w, f.h] : [p.w, p.h]; }
+
+function compose(ctx, W, H, img, adj) {
+  const f = activeFrame();
+  ctx.save();
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  if (S.fmt !== 'png' || S.fit === 'contain' || f) { ctx.fillStyle = S.bg; ctx.fillRect(0, 0, W, H); } else ctx.clearRect(0, 0, W, H);
+  const iw = img.width, ih = img.height;
+  let k = S.fit === 'cover' ? Math.max(W / iw, H / ih) : Math.min(W / iw, H / ih);
+  k *= adj.z;
+  const dw = iw * k, dh = ih * k;
+  ctx.drawImage(img, (W - dw) / 2 + adj.x * W, (H - dh) / 2 + adj.y * H, dw, dh);
+  if (f) ctx.drawImage(f.bmp, 0, 0, W, H);
+  if (logo) {
+    const lw = W * S.logoSize / 100, lh = lw * logo.bmp.height / logo.bmp.width, m = W * S.logoMargin / 100;
+    const [v, h] = S.logoPos;
+    const x = h === 'l' ? m : h === 'c' ? (W - lw) / 2 : W - lw - m;
+    const y = v === 't' ? m : v === 'm' ? (H - lh) / 2 : H - lh - m;
+    ctx.globalAlpha = S.logoOpacity / 100;
+    ctx.drawImage(logo.bmp, x, y, lw, lh);
+  }
+  ctx.restore();
+}
+
+const cache = new Map();
+async function previewBmp(p) {
+  if (cache.has(p.id)) return cache.get(p.id);
+  const w = Math.min(p.w, 1800);
+  let b;
+  try { b = await createImageBitmap(p.file, {resizeWidth: w, resizeQuality: 'high'}); }
+  catch (e) { b = await createImageBitmap(p.file); }
+  cache.set(p.id, b);
+  if (cache.size > 4) { const [k, v] = cache.entries().next().value; cache.delete(k); v.close && v.close(); }
+  return b;
+}
+
+const cv = $('#cv'), view = $('#view');
+let raf = 0;
+function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawNow(); }); }
+async function drawNow() {
+  const p = photos[cur];
+  const ctx = cv.getContext('2d');
+  if (!p) { cv.width = 1; cv.height = 1; cv.style.width = '0px'; $('#info').textContent = 'Chưa có ảnh'; return; }
+  const [bw, bh] = baseSize(p);
+  const vw = view.clientWidth - 16, vh = view.clientHeight - 52;
+  const s = Math.min(vw / bw, vh / bh);
+  const cw = Math.max(1, Math.round(bw * s)), ch = Math.max(1, Math.round(bh * s));
+  const img = await previewBmp(p);
+  if (photos[cur] !== p) return;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+  compose(ctx, cv.width, cv.height, img, p.adj);
+  $('#zoom').value = p.adj.z; $('#zoomOut').textContent = Math.round(p.adj.z * 100) + '%';
+  estimate();
+}
+
+/* ---------- full render + encode ---------- */
+function outSize(p) {
+  const [bw, bh] = baseSize(p);
+  const m = Math.max(bw, bh), k = S.maxEdge && m > S.maxEdge ? S.maxEdge / m : 1;
+  return [Math.max(1, Math.round(bw * k)), Math.max(1, Math.round(bh * k))];
+}
+async function renderFull(p) {
+  const bmp = await createImageBitmap(p.file);
+  const [W, H] = outSize(p);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  compose(c.getContext('2d'), W, H, bmp, p.adj);
+  bmp.close && bmp.close();
+  return c;
+}
+const toBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
+let webpOk = null;
+async function encode(c) {
+  let fmt = S.fmt;
+  if (fmt === 'webp') {
+    if (webpOk === null) { const t = document.createElement('canvas'); t.width = t.height = 2; const b = await toBlob(t, 'image/webp', .8); webpOk = !!b && b.type === 'image/webp'; }
+    if (!webpOk) fmt = 'jpeg';
+  }
+  const type = 'image/' + fmt, ext = fmt === 'jpeg' ? 'jpg' : fmt;
+  if (fmt === 'png') return {blob: await toBlob(c, type), ext, fmt};
+  const lim = (+S.maxKB || 0) * 1024;
+  let q = S.q / 100;
+  let blob = await toBlob(c, type, q);
+  for (let round = 0; lim && blob.size > lim && round < 5; round++) {
+    let lo = 0.4, hi = q, best = null;
+    for (let i = 0; i < 6; i++) {
+      const mid = (lo + hi) / 2, b = await toBlob(c, type, mid);
+      if (b.size <= lim) { best = b; lo = mid; } else hi = mid;
+    }
+    if (best) { blob = best; break; }
+    const n = document.createElement('canvas');
+    n.width = Math.round(c.width * 0.85); n.height = Math.round(c.height * 0.85);
+    const x = n.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, n.width, n.height);
+    c = n; blob = await toBlob(c, type, q);
+  }
+  return {blob, ext, fmt, w: c.width, h: c.height};
+}
+const kb = n => n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : Math.round(n / 1024) + ' KB';
+
+let estT, estN = 0;
+function estimate() {
+  clearTimeout(estT);
+  const p = photos[cur]; if (!p) return;
+  const [W, H] = outSize(p);
+  $('#info').textContent = `Ảnh ${cur + 1}/${photos.length} · ${p.name} · ${W}×${H} px · đang tính dung lượng…`;
+  const n = ++estN;
+  estT = setTimeout(async () => {
+    try {
+      const r = await encode(await renderFull(p));
+      if (n !== estN) return;
+      const sz = r.w && (r.w !== W) ? `${r.w}×${r.h} px` : `${W}×${H} px`;
+      $('#info').textContent = `Ảnh ${cur + 1}/${photos.length} · ${p.name} · ${sz} · ${kb(r.blob.size)} (${r.ext.toUpperCase()})` + (S.fmt === 'webp' && r.fmt !== 'webp' ? ' · trình duyệt này không xuất được WebP, đã dùng JPG' : '');
+    } catch (e) { if (n === estN) $('#info').textContent = 'Không đọc được ảnh này.'; }
+  }, 650);
+}
+
+/* ---------- saving files ---------- */
+async function saveFile(name, blob) {
+  let d = null;
+  if (window.claude && window.claude.use) {
+    d = await Promise.race([window.claude.use('downloads').catch(() => null), sleep(5000).then(() => null)]);
+  }
+  if (d) {
+    try { await d.save({filename: name, data: blob}); toast('Đã lưu ' + name); }
+    catch (e) { toast(e && e.code === 'declined' ? 'Đã huỷ lưu file' : 'Không lưu được file: ' + (e && e.message || e)); }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast('Đã tải ' + name);
+}
+
+/* ---------- zip (store, no compression: images are already compressed) ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  const d = new Date();
+  const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true);
+    h.setUint32(18, size, true); h.setUint32(22, size, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(h.buffer, name, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true);
+    c.setUint32(20, size, true); c.setUint32(24, size, true); c.setUint16(28, name.length, true);
+    c.setUint32(42, off, true);
+    central.push(c.buffer, name);
+    off += 30 + name.length + size;
+  }
+  const cs = central.reduce((a, b) => a + b.byteLength, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, e.buffer], {type: 'application/zip'});
+}
+
+function outName(p, ext, used) {
+  const base = (S.prefix || '') + p.name.replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, '_');
+  let n = base + '.' + ext, i = 2;
+  while (used.has(n.toLowerCase())) n = `${base}_${i++}.${ext}`;
+  used.add(n.toLowerCase());
+  return n;
+}
+
+/* ---------- adding photos ---------- */
+async function addPhotos(list) {
+  const files = [...list].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|heic|avif)$/i.test(f.name));
+  if (!files.length) return;
+  if (photos.some(p => p.sample)) { photos.filter(p => p.sample).forEach(dropPhoto); photos = []; cur = 0; }
+  let bad = 0, i = 0;
+  for (const f of files) {
+    i++; $('#info').textContent = `Đang đọc ảnh ${i}/${files.length}…`;
+    try { photos.push(await makePhoto(f, f.name)); } catch (e) { bad++; }
+    if (i === 1 || i % 6 === 0) renderStrip();
+  }
+  renderStrip(); updateNote(); draw();
+  if (bad) toast(`${bad} ảnh không đọc được (ảnh HEIC của iPhone hãy chuyển sang JPG trước).`);
+}
+async function makePhoto(file, name, sample) {
+  const b = await createImageBitmap(file);
+  const s = 152 / Math.max(b.width, b.height);
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.width * s)); c.height = Math.max(1, Math.round(b.height * s));
+  c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+  const p = {id: uid++, name, file, w: b.width, h: b.height, adj: {z: 1, x: 0, y: 0}, sample: !!sample};
+  b.close && b.close();
+  p.thumb = URL.createObjectURL(await toBlob(c, 'image/jpeg', .8));
+  return p;
+}
+function dropPhoto(p) { URL.revokeObjectURL(p.thumb); const b = cache.get(p.id); if (b) { b.close && b.close(); cache.delete(p.id); } }
+
+function renderStrip() {
+  const st = $('#strip');
+  st.innerHTML = photos.map((p, i) => `<button type="button" class="thumb${i === cur ? ' on' : ''}" data-i="${i}" aria-label="Ảnh ${i + 1}"><img alt="" src="${p.thumb}"><span class="x" data-del="${i}" role="button" aria-label="Xoá ảnh">×</span></button>`).join('')
+    + `<label class="add" for="photoIn">+ Thêm ảnh</label>`;
+  const on = st.querySelector('.on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  $('#exportAll').textContent = photos.length > 1 ? `Xuất tất cả ${photos.length} ảnh (ZIP)` : 'Xuất ảnh';
+}
+function updateNote() {
+  const sp = photos.some(p => p.sample), sf = frames.some(f => f.sample && f.id === frameId);
+  $('#sampleNote').textContent = sp || sf ? `Đang hiện ${sp && sf ? 'ảnh và frame' : sp ? 'ảnh' : 'frame'} mẫu. ${sp ? 'Thêm ảnh của bạn để thay.' : 'Tải frame của bạn lên ở cột bên.'}` : `${photos.length} ảnh`;
+}
+$('#strip').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]');
+  if (d) { e.stopPropagation(); const i = +d.dataset.del; dropPhoto(photos[i]); photos.splice(i, 1); if (cur >= photos.length) cur = Math.max(0, photos.length - 1); renderStrip(); updateNote(); draw(); return; }
+  const t = e.target.closest('.thumb'); if (t) { cur = +t.dataset.i; renderStrip(); draw(); }
+});
+$('#photoIn').addEventListener('change', e => { addPhotos(e.target.files); e.target.value = ''; });
+$('#clearAll').addEventListener('click', () => { photos.forEach(dropPhoto); photos = []; cur = 0; renderStrip(); updateNote(); draw(); });
+
+/* drop files anywhere on the preview */
+['dragenter', 'dragover'].forEach(t => view.addEventListener(t, e => { e.preventDefault(); view.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => view.addEventListener(t, e => { e.preventDefault(); view.classList.remove('over'); }));
+view.addEventListener('drop', e => addPhotos(e.dataTransfer.files));
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => e.preventDefault());
+
+/* ---------- pan / zoom ---------- */
+let drag = null;
+view.addEventListener('pointerdown', e => {
+  const p = photos[cur]; if (!p) return;
+  drag = {x: e.clientX, y: e.clientY, ax: p.adj.x, ay: p.adj.y};
+  view.setPointerCapture(e.pointerId); view.classList.add('drag');
+});
+view.addEventListener('pointermove', e => {
+  if (!drag) return; const p = photos[cur];
+  const r = cv.getBoundingClientRect();
+  p.adj.x = drag.ax + (e.clientX - drag.x) / r.width;
+  p.adj.y = drag.ay + (e.clientY - drag.y) / r.height;
+  draw();
+});
+const endDrag = () => { drag = null; view.classList.remove('drag'); };
+view.addEventListener('pointerup', endDrag); view.addEventListener('pointercancel', endDrag);
+view.addEventListener('wheel', e => {
+  const p = photos[cur]; if (!p) return; e.preventDefault();
+  p.adj.z = Math.min(3, Math.max(0.3, p.adj.z * (e.deltaY < 0 ? 1.06 : 1 / 1.06))); draw();
+}, {passive: false});
+$('#zoom').addEventListener('input', e => { const p = photos[cur]; if (p) { p.adj.z = +e.target.value; draw(); } });
+$('#reset').addEventListener('click', () => { const p = photos[cur]; if (p) { p.adj = {z: 1, x: 0, y: 0}; draw(); } });
+$('#applyAll').addEventListener('click', () => { const p = photos[cur]; if (!p) return; photos.forEach(o => o.adj = {...p.adj}); toast('Đã dùng vị trí và độ phóng này cho tất cả ảnh'); });
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,select,textarea')) return;
+  if (e.key === 'ArrowRight' && cur < photos.length - 1) { cur++; renderStrip(); draw(); }
+  if (e.key === 'ArrowLeft' && cur > 0) { cur--; renderStrip(); draw(); }
+});
+new ResizeObserver(draw).observe(view);
+
+/* ---------- frames ---------- */
+async function makeFrame(blob, name, id, sample) {
+  const bmp = await createImageBitmap(blob);
+  return {id: id || 'f' + Date.now() + (uid++), name, blob, bmp, w: bmp.width, h: bmp.height, url: URL.createObjectURL(blob), sample: !!sample};
+}
+function renderFrames() {
+  $('#frames').innerHTML = `<button type="button" class="fr none${frameId === null ? ' on' : ''}" data-f="">Không frame</button>`
+    + frames.map(f => `<button type="button" class="fr${f.id === frameId ? ' on' : ''}" data-f="${f.id}" title="${f.name.replace(/[&<>"']/g, '')}"><img alt="" src="${f.url}">${f.sample ? '' : `<span class="x" data-delf="${f.id}" role="button" aria-label="Xoá frame">×</span>`}</button>`).join('')
+    + `<label class="fr addf" for="frameIn">+ Tải frame</label>`;
+}
+$('#frames').addEventListener('click', e => {
+  const d = e.target.closest('[data-delf]');
+  if (d) { e.stopPropagation(); const i = frames.findIndex(f => f.id === d.dataset.delf); if (i > -1) { URL.revokeObjectURL(frames[i].url); frames.splice(i, 1); } if (!frames.some(f => f.id === frameId)) frameId = frames.length ? frames[0].id : null; saveFrames(); renderFrames(); updateNote(); draw(); return; }
+  const b = e.target.closest('[data-f]'); if (!b) return;
+  frameId = b.dataset.f || null; saveFrames(); renderFrames(); updateNote(); draw();
+});
+$('#frameIn').addEventListener('change', async e => {
+  const fs = [...e.target.files]; e.target.value = '';
+  if (!fs.length) return;
+  frames = frames.filter(f => { if (f.sample) URL.revokeObjectURL(f.url); return !f.sample; });
+  for (const f of fs) { try { const fr = await makeFrame(f, f.name); frames.push(fr); frameId = fr.id; } catch (er) { toast('Không đọc được frame ' + f.name); } }
+  const fr = activeFrame();
+  if (fr && fr.blob.type === 'image/jpeg') toast('Frame JPG không có nền trong suốt nên sẽ che ảnh. Hãy dùng PNG.');
+  saveFrames(); renderFrames(); updateNote(); draw();
+});
+
+/* ---------- logo ---------- */
+async function setLogo(blob) {
+  if (logo) { URL.revokeObjectURL(logo.url); logo.bmp.close && logo.bmp.close(); }
+  logo = blob ? {blob, bmp: await createImageBitmap(blob), url: URL.createObjectURL(blob)} : null;
+  $('#logoPrev').innerHTML = logo ? `<img alt="Logo" src="${logo.url}">` : 'Chưa có logo';
+  $('#logoDel').disabled = !logo;
+}
+$('#logoPick').addEventListener('click', () => $('#logoIn').click());
+$('#logoIn').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { await setLogo(f); put('logo', f); draw(); } catch (er) { toast('Không đọc được logo'); } });
+$('#logoDel').addEventListener('click', async () => { await setLogo(null); put('logo', null); draw(); });
+const POS = ['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br'];
+const POSN = ['Trên trái', 'Trên giữa', 'Trên phải', 'Giữa trái', 'Chính giữa', 'Giữa phải', 'Dưới trái', 'Dưới giữa', 'Dưới phải'];
+function renderPos() { $('#pos').innerHTML = POS.map((p, i) => `<button type="button" data-p="${p}" aria-label="${POSN[i]}" aria-pressed="${S.logoPos === p}" class="${S.logoPos === p ? 'on' : ''}"></button>`).join(''); }
+$('#pos').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; S.logoPos = b.dataset.p; saveS(); renderPos(); draw(); });
+
+/* ---------- settings bindings ---------- */
+const KEYS = ['fit', 'bg', 'logoSize', 'logoOpacity', 'logoMargin', 'preset', 'fmt', 'maxEdge', 'q', 'maxKB', 'prefix'];
+const NUM = new Set(['logoSize', 'logoOpacity', 'logoMargin', 'maxEdge', 'q', 'maxKB']);
+const fmtOut = {logoSize: v => v + '%', logoOpacity: v => v + '%', logoMargin: v => v + '%', q: v => v};
+function syncUI() {
+  KEYS.forEach(k => { const el = $('#' + k); if (el) el.value = S[k]; const o = $('#' + k + 'Out'); if (o) o.textContent = fmtOut[k](S[k]); });
+}
+KEYS.forEach(k => $('#' + k).addEventListener('input', e => {
+  S[k] = NUM.has(k) ? +e.target.value || 0 : e.target.value;
+  if (k === 'preset' && PRESETS[S.preset]) Object.assign(S, PRESETS[S.preset]);
+  if (['fmt', 'maxEdge', 'q', 'maxKB'].includes(k)) S.preset = 'custom';
+  saveS(); syncUI(); draw();
+}));
+
+/* ---------- export ---------- */
+let busy = false;
+async function exportList(list) {
+  if (busy || !list.length) return;
+  busy = true;
+  const btns = ['#exportAll', '#dlOne'].map($); btns.forEach(b => b.disabled = true);
+  const prog = $('#prog'), bar = prog.firstElementChild;
+  prog.style.display = 'block'; bar.style.width = '0';
+  const used = new Set(), out = [];
+  let total = 0, fail = 0;
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
+    $('#expNote').textContent = `Đang xử lý ${i + 1}/${list.length}: ${p.name}`;
+    try {
+      const r = await encode(await renderFull(p));
+      out.push({name: outName(p, r.ext, used), blob: r.blob}); total += r.blob.size;
+    } catch (e) { fail++; }
+    bar.style.width = ((i + 1) / list.length * 100) + '%';
+    await sleep(0);
+  }
+  try {
+    if (out.length === 1) await saveFile(out[0].name, out[0].blob);
+    else if (out.length) {
+      $('#expNote').textContent = 'Đang đóng gói ZIP…';
+      const files = [];
+      for (const o of out) files.push({name: o.name, data: new Uint8Array(await o.blob.arrayBuffer())});
+      const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+      await saveFile(`anh-gan-frame-${stamp}.zip`, makeZip(files));
+    }
+    $('#expNote').textContent = `Xong ${out.length} ảnh, tổng ${kb(total)}` + (out.length ? `, trung bình ${kb(total / out.length)}/ảnh` : '') + (fail ? ` · ${fail} ảnh lỗi` : '') + '.';
+  } catch (e) { $('#expNote').textContent = 'Lỗi khi xuất: ' + (e && e.message || e); }
+  btns.forEach(b => b.disabled = false); busy = false;
+  setTimeout(() => prog.style.display = 'none', 1500);
+}
+$('#exportAll').addEventListener('click', () => exportList(photos));
+$('#dlOne').addEventListener('click', () => photos[cur] && exportList([photos[cur]]));
+
+/* ---------- samples ---------- */
+async function sampleFrame() {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+  const x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, 1080, 1350);
+  x.clearRect(48, 48, 984, 1080);
+  x.fillStyle = '#ffe600'; x.fillRect(48, 1176, 120, 120);
+  x.fillStyle = '#111'; x.font = '600 52px "Hanken Grotesk", sans-serif'; x.textBaseline = 'middle';
+  x.fillText('Tên cửa hàng của bạn', 200, 1214);
+  x.font = '400 34px "Hanken Grotesk", sans-serif'; x.fillStyle = '#555';
+  x.fillText('Frame mẫu · thay bằng file PNG của bạn', 200, 1270);
+  return makeFrame(await toBlob(c, 'image/png'), 'Frame mẫu', 'sample', true);
+}
+async function samplePhoto(w, h, sky, sun, hills, name) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, sky[0]); g.addColorStop(1, sky[1]);
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.fillStyle = sun; x.beginPath(); x.arc(w * .68, h * .38, Math.min(w, h) * .12, 0, 7); x.fill();
+  hills.forEach((col, i) => {
+    x.fillStyle = col; x.beginPath(); x.moveTo(0, h);
+    for (let t = 0; t <= 1.001; t += .02) x.lineTo(t * w, h * (.62 + i * .1) + Math.sin(t * 6 + i * 2) * h * .05);
+    x.lineTo(w, h); x.fill();
+  });
+  return makePhoto(await toBlob(c, 'image/jpeg', .9), name, true);
+}
+
+/* ---------- start ---------- */
+(async () => {
+  syncUI(); renderPos(); renderStrip(); $('#logoDel').disabled = true;
+  try { await document.fonts.ready; } catch (e) {}
+  const saved = await get('frames');
+  if (saved && saved.length) {
+    for (const f of saved) { try { frames.push(await makeFrame(f.blob, f.name, f.id)); } catch (e) {} }
+    const fid = await get('frameId');
+    frameId = fid === null ? null : frames.some(f => f.id === fid) ? fid : frames[0] ? frames[0].id : null;
+  }
+  if (!frames.length) { frames.push(await sampleFrame()); frameId = 'sample'; }
+  const lb = await get('logo'); if (lb) { try { await setLogo(lb); } catch (e) {} }
+  renderFrames();
+  if (!photos.length) {
+    photos.push(await samplePhoto(1600, 1200, ['#7fc3e8', '#f4d9b0'], '#fff4c2', ['#6f8f5a', '#46643c', '#2e4428'], 'anh-mau-1.jpg'));
+    photos.push(await samplePhoto(1200, 1600, ['#f0a37a', '#ffe1b8'], '#fff6d8', ['#a0603a', '#6e3d25', '#3d2316'], 'anh-mau-2.jpg'));
+  }
+  renderStrip(); updateNote(); draw();
+})();
+}
+</script>
+</body>
+</html>
