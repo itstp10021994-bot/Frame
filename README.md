@@ -1,5 +1,7 @@
 # Gắn frame hàng loạt
 
+Thiết kế và phát hành bởi Lê Thiên An.
+
 Ứng dụng web một file (`index.html`), chạy hoàn toàn trên trình duyệt — ảnh không bị tải lên máy chủ nào.
 
 - Tải frame PNG (nền trong suốt) lên, lưu lại cho lần sau

@@ -4,162 +4,269 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gắn frame hàng loạt</title>
-<meta name="claude:search" content="Công cụ gắn frame (khung viền PNG) cho nhiều ảnh cùng lúc, chèn logo, nén và giảm dung lượng ảnh để đăng Facebook hoặc web, rồi tải về từng ảnh hoặc cả gói ZIP. Kéo ảnh để căn vị trí trong khung, chọn vị trí và độ mờ logo, chọn định dạng JPG, WebP hoặc PNG. Giống một trình chỉnh ảnh hàng loạt, batch watermark và photo frame app chạy ngay trên trình duyệt.">
+<meta name="claude:search" content="Công cụ gắn frame (khung viền PNG) cho nhiều ảnh cùng lúc, chèn logo, nén và giảm dung lượng ảnh để đăng Facebook hoặc web, rồi tải về từng ảnh hoặc cả gói ZIP. Kéo ảnh để căn vị trí trong khung, tự xoá nền đặc giữa frame, chọn vị trí và độ mờ logo, chọn JPG, WebP hoặc PNG. Giống trình chỉnh ảnh hàng loạt, batch watermark, photo frame app chạy ngay trên trình duyệt; thiết kế và phát hành bởi Lê Thiên An.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededea);--mute:light-dark(#55554f,#a5a5a0);--plane:light-dark(#d8d8d4,#262624);--line:light-dark(#c2c2bc,#3b3b38);--field:light-dark(#ffffff,#121211);--acc:#ffe600}
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#eeeeea);--mute:light-dark(#5c5c56,#a3a39e);
+--plane:light-dark(#d8d8d4,#242422);--plane2:light-dark(#cdcdc8,#2c2c2a);--line:light-dark(#e2e2de,#34342f);--line2:light-dark(#c4c4be,#45453f);
+--field:light-dark(#f4f4f1,#121211);--acc:#ffe600;--dark:#111111}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
-h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:600;letter-spacing:-.01em}
-header p{margin:0;color:var(--mute);font-size:14px}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 380px}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{border-left:0!important;border-top:1px solid var(--line)}}
-.stage{background:var(--plane);padding:16px;display:flex;flex-direction:column;gap:12px}
-.view{position:relative;height:min(66vh,780px);min-height:320px;display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none}
-.view.drag{cursor:grabbing}
-.view.over{outline:3px dashed var(--ink);outline-offset:-8px}
-#cv{display:block;box-shadow:0 1px 2px rgba(0,0,0,.2),0 12px 40px rgba(0,0,0,.18);background:repeating-conic-gradient(#ccc 0 25%,#eee 0 50%) 0 0/20px 20px}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.bar .grow{flex:1 1 160px}
-.info{font-size:14px;color:var(--mute)}
-.note{font-size:13px;color:var(--mute);margin:0}
-.strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
-.thumb{flex:none;width:76px;height:76px;position:relative;border:2px solid transparent;border-radius:6px;overflow:hidden;padding:0;background:var(--bg);cursor:pointer;scroll-snap-align:start}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.thumb.on{border-color:var(--ink)}
-.thumb .x,.fr .x{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font:600 14px/22px sans-serif;cursor:pointer;padding:0}
-.add{flex:none;width:76px;height:76px;border:2px dashed var(--ink);border-radius:6px;display:grid;place-items:center;text-align:center;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;color:var(--ink)}
-input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-aside{padding:20px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:22px}
-section.box{display:flex;flex-direction:column;gap:12px}
-h2{margin:0;font-size:19px;line-height:1.2;font-weight:600}
-h2 small{font-weight:400;color:var(--mute);font-size:14px;margin-left:6px}
-label.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;align-items:center;gap:10px;font-size:15px}
-label.row output{font-size:14px;color:var(--mute);text-align:right}
-label.row.two{grid-template-columns:7.5em minmax(0,1fr)}
-select,input[type=number],input[type=text]{width:100%;min-height:44px;font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink)}
-input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:4px}
-input[type=range]{width:100%;accent-color:var(--ink);height:28px}
-.btn{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:6px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn:disabled{opacity:.45;cursor:default}
-.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
-.primary{background:var(--acc);color:#111;border-color:#111;width:100%;font-size:17px;min-height:52px}
+@media(min-width:961px){html,body{height:100%}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.primary:focus-visible{outline-color:#111}
-.frames{display:flex;flex-wrap:wrap;gap:8px}
-.fr{position:relative;width:72px;height:72px;border:2px solid var(--line);border-radius:6px;padding:0;cursor:pointer;background:repeating-conic-gradient(#ccc 0 25%,#eee 0 50%) 0 0/12px 12px;overflow:hidden;display:grid;place-items:center;color:#111;font-size:12px;font-weight:600;line-height:1.2}
-.fr img{width:100%;height:100%;object-fit:contain}
-.fr.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
-.fr.none{background:var(--field);color:var(--ink)}
-.fr.addf{border-style:dashed;border-color:var(--ink);background:var(--field);color:var(--ink)}
-.pos{display:grid;grid-template-columns:repeat(3,44px);gap:4px}
-.pos button{width:44px;height:44px;border:1px solid var(--line);background:var(--field);border-radius:4px;cursor:pointer;padding:0;display:grid;place-items:center}
-.pos button::after{content:"";width:10px;height:10px;border-radius:2px;background:var(--line)}
-.pos button.on{border-color:var(--ink)}.pos button.on::after{background:var(--ink)}
-.logo-row{display:flex;gap:12px;align-items:flex-start}
-.logo-prev{width:88px;height:88px;flex:none;border:1px solid var(--line);border-radius:6px;background:repeating-conic-gradient(#ccc 0 25%,#eee 0 50%) 0 0/12px 12px;display:grid;place-items:center;overflow:hidden;color:#555;font-size:12px;text-align:center}
+
+/* header */
+.top{background:var(--dark);color:#f2f2ee;display:flex;align-items:center;gap:14px;padding:12px 20px;flex-wrap:wrap}
+.mark{width:40px;height:40px;flex:none;background:var(--acc);display:grid;place-items:center;border-radius:8px}
+.mark svg{width:24px;height:24px}
+.top h1{margin:0;font-size:24px;line-height:1.05;font-weight:700;letter-spacing:-.01em}
+.top .sub{font-size:13px;color:#b8b8b2;margin:2px 0 0}
+.top .by{margin-left:auto;font-size:14px;color:#d6d6d0;text-align:right}
+.top .by b{color:#fff;font-weight:600}
+@media(max-width:640px){.top .by{display:none}}
+
+/* layout */
+.app{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0}
+@media(max-width:960px){.app{grid-template-columns:minmax(0,1fr);flex:none}}
+
+/* stage */
+.stage{background:var(--plane);background-image:radial-gradient(light-dark(rgba(0,0,0,.09),rgba(255,255,255,.06)) 1px,transparent 1px);background-size:18px 18px;display:flex;flex-direction:column;min-height:0}
+.view{position:relative;flex:1;min-height:340px;height:calc(100vh - 230px);display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none;padding:16px}
+@media(max-width:960px){.view{height:62vh}}
+.view.drag{cursor:grabbing}
+.view.over::after{content:"Thả ảnh vào đây";position:absolute;inset:12px;border:3px dashed var(--ink);border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:700;background:light-dark(rgba(255,255,255,.7),rgba(0,0,0,.6))}
+#cv{display:block;border-radius:3px;box-shadow:0 2px 4px rgba(0,0,0,.18),0 24px 60px -12px rgba(0,0,0,.35);background:repeating-conic-gradient(#ccc 0 25%,#eee 0 50%) 0 0/20px 20px}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:light-dark(rgba(255,255,255,.92),rgba(30,30,28,.92));box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer;display:grid;place-items:center}
+.nav svg{width:20px;height:20px}
+.nav.prev{left:12px}.nav.next{right:12px}
+.nav:disabled{opacity:0;pointer-events:none}
+.empty{position:absolute;inset:16px;display:none;place-items:center;text-align:center;border:2px dashed var(--line2);border-radius:14px;cursor:pointer}
+.empty.show{display:grid}
+.empty b{display:block;font-size:24px;margin-bottom:4px}
+.empty span{color:var(--mute)}
+
+.dock{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 16px;padding:8px;background:var(--bg);border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 24px -10px rgba(0,0,0,.25)}
+.dock .zoom{display:flex;align-items:center;gap:6px;flex:1 1 220px;padding:0 6px}
+.dock .zoom input{flex:1}
+.dock .zoom output{width:3.2em;text-align:right;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ib{width:40px;height:40px;flex:none;border-radius:8px;border:0;background:var(--field);cursor:pointer;display:grid;place-items:center;font-size:20px;font-weight:600}
+.ib:hover,.gb:hover{background:var(--plane)}
+.gb{min-height:40px;padding:0 14px;border-radius:8px;border:0;background:var(--field);cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap}
+.gb:disabled{opacity:.45;cursor:default}
+.sep{width:1px;height:28px;background:var(--line)}
+@media(max-width:560px){.sep{display:none}.dock .zoom{flex-basis:100%;padding:0}.dock .gb{flex:1;white-space:normal;padding:0 8px;line-height:1.15}}
+
+.tray{padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:14px;color:var(--mute)}
+.meta strong{color:var(--ink);font-weight:600}
+.meta .r{margin-left:auto;display:flex;gap:12px;align-items:baseline}
+.link{border:0;background:none;padding:6px 0;cursor:pointer;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;color:var(--ink);white-space:nowrap}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity}
+.thumb{flex:none;width:72px;height:72px;position:relative;border:0;border-radius:8px;overflow:hidden;padding:0;background:var(--bg);cursor:pointer;scroll-snap-align:start;box-shadow:0 1px 3px rgba(0,0,0,.15);outline-offset:2px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.on{outline:3px solid var(--ink)}
+.thumb .n{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:600;padding:0 5px;border-radius:4px;line-height:17px}
+.x{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font:600 14px/22px sans-serif;cursor:pointer;padding:0;text-align:center;opacity:.85}
+.add{flex:none;width:72px;height:72px;border:2px dashed var(--ink);border-radius:8px;display:grid;place-items:center;text-align:center;font-size:12px;font-weight:700;line-height:1.2;cursor:pointer;background:light-dark(rgba(255,255,255,.5),rgba(0,0,0,.2))}
+.add em{display:block;font-style:normal;font-size:24px;line-height:1}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* panel */
+aside{display:flex;flex-direction:column;border-left:1px solid var(--line);min-height:0;background:var(--bg)}
+@media(max-width:960px){aside{border-left:0;border-top:1px solid var(--line)}}
+.scroll-y{flex:1;overflow-y:auto;padding:4px 20px 12px}
+@media(max-width:960px){.scroll-y{overflow:visible}}
+.sec{padding:18px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.sec:last-child{border-bottom:0}
+.sec h2{margin:0;font-size:18px;line-height:1.2;font-weight:700;display:flex;align-items:baseline;gap:8px}
+.sec h2 small{font-weight:400;color:var(--mute);font-size:13px}
+.lbl{font-size:13px;color:var(--mute);font-weight:500;margin-bottom:-6px}
+.help{font-size:13px;color:var(--mute);margin:-4px 0 0}
+
+.seg{display:flex;background:var(--field);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;border:0;background:transparent;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;padding:4px 8px;line-height:1.2;color:var(--mute)}
+.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cards button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:1px;min-height:58px}
+.cards b{font-size:15px}
+.cards span{font-size:12.5px;color:var(--mute)}
+.cards button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.fr{position:relative;aspect-ratio:1;border:1.5px solid var(--line);border-radius:10px;padding:6px;cursor:pointer;background:var(--field);overflow:hidden;display:grid;place-items:center;font-size:12px;font-weight:600;line-height:1.2;text-align:center}
+.fr img{width:100%;height:100%;object-fit:contain;background:repeating-conic-gradient(#d4d4d4 0 25%,#f2f2f2 0 50%) 0 0/10px 10px;border-radius:4px}
+.fr.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.fr.addf{border:2px dashed var(--line2);background:transparent}
+.fr.addf em{display:block;font-style:normal;font-size:22px;line-height:1}
+
+.row{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;align-items:center;gap:10px;font-size:14px}
+.row output{font-size:13px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.row.two{grid-template-columns:6.5em minmax(0,1fr)}
+select,input[type=number],input[type=text]{width:100%;min-height:42px;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
+input[type=color]{width:100%;height:42px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:4px;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;cursor:pointer}
+
+.logo{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:start}
+.logo-prev{aspect-ratio:1;border-radius:10px;background:repeating-conic-gradient(#d4d4d4 0 25%,#f2f2f2 0 50%) 0 0/10px 10px;display:grid;place-items:center;overflow:hidden;cursor:pointer;border:1.5px dashed var(--line2);color:#444;font-size:12px;font-weight:600;text-align:center;padding:6px}
 .logo-prev img{max-width:100%;max-height:100%}
-.prog{height:8px;background:var(--plane);border-radius:4px;overflow:hidden;display:none}
+.logo .acts{display:flex;flex-direction:column;gap:6px}
+.pos{display:grid;grid-template-columns:repeat(3,30px);gap:3px;padding:4px;background:var(--field);border-radius:8px}
+.pos button{width:30px;height:30px;border:0;background:transparent;border-radius:5px;cursor:pointer;padding:0;display:grid;place-items:center}
+.pos button::after{content:"";width:8px;height:8px;border-radius:2px;background:var(--line2)}
+.pos button.on{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.18)}.pos button.on::after{background:var(--ink);width:12px;height:12px}
+@media(max-width:400px){.logo{grid-template-columns:80px minmax(0,1fr)}.pos{grid-column:1/-1;justify-self:start}}
+
+details{border-radius:10px;background:var(--field);padding:0 12px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;list-style:none;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .in{display:flex;flex-direction:column;gap:10px;padding:2px 0 14px}
+details select,details input[type=number],details input[type=text]{background:var(--bg)}
+
+.ship{padding:14px 20px 16px;border-top:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:8px}
+@media(min-width:961px){.ship{box-shadow:0 -8px 20px -14px rgba(0,0,0,.25)}}
+.sum{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sum b{color:var(--ink);font-weight:600}
+.primary{width:100%;min-height:54px;border:0;border-radius:10px;background:var(--acc);color:#111;font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.primary svg{width:20px;height:20px}
+.primary:hover{filter:brightness(.97)}
+.primary:disabled{opacity:.6;cursor:default}
+.primary:focus-visible{outline-color:var(--ink)}
+.prog{height:6px;background:var(--field);border-radius:3px;overflow:hidden;display:none}
 .prog i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:15px;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
-.toast.show{opacity:1}
-.hint{position:absolute;inset:auto 0 4px;text-align:center;font-size:13px;color:var(--mute);pointer-events:none}
+.note{font-size:13px;color:var(--mute);margin:0}
+
+.foot{background:var(--dark);color:#b8b8b2;font-size:13px;padding:12px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
+.foot b{color:#fff;font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);background:var(--dark);color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;max-width:min(520px,calc(100% - 32px));opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Gắn frame hàng loạt</h1>
-  <p>Ảnh được xử lý ngay trên máy bạn, không tải lên đâu cả.</p>
+<header class="top">
+  <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1" fill="#111" stroke="none" opacity=".18"/><path d="M7 15l3-3 2 2 2-3 3 4"/></svg></div>
+  <div>
+    <h1>Gắn frame hàng loạt</h1>
+    <p class="sub">Frame, logo và nén ảnh cho Facebook, web. Ảnh xử lý ngay trên máy bạn.</p>
+  </div>
+  <div class="by">Thiết kế và phát hành bởi <b>Lê Thiên An</b></div>
 </header>
 
 <div class="app">
   <section class="stage" aria-label="Xem trước">
     <div class="view" id="view">
       <canvas id="cv" aria-label="Ảnh xem trước"></canvas>
-      <div class="hint" id="hint">Kéo ảnh để căn vị trí · lăn chuột để phóng to</div>
+      <button class="nav prev" id="prev" type="button" aria-label="Ảnh trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="nav next" id="next" type="button" aria-label="Ảnh sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg></button>
+      <label class="empty" id="empty" for="photoIn"><div><b>Kéo thả ảnh vào đây</b><span>hoặc bấm để chọn nhiều ảnh cùng lúc</span></div></label>
     </div>
-    <div class="bar">
-      <label class="row grow" style="grid-template-columns:5em minmax(0,1fr) 3.4em">Phóng to <input type="range" id="zoom" min="0.3" max="3" step="0.01" value="1"><output id="zoomOut">100%</output></label>
-      <button class="btn sm" id="reset" type="button">Căn giữa</button>
-      <button class="btn sm" id="applyAll" type="button">Dùng vị trí này cho tất cả</button>
-      <button class="btn sm" id="dlOne" type="button">Tải ảnh này</button>
+    <div class="dock">
+      <div class="zoom">
+        <button class="ib" id="zOut" type="button" aria-label="Thu nhỏ">−</button>
+        <input type="range" id="zoom" min="0.3" max="3" step="0.01" value="1" aria-label="Phóng to">
+        <button class="ib" id="zIn" type="button" aria-label="Phóng to">+</button>
+        <output id="zoomOut">100%</output>
+      </div>
+      <span class="sep"></span>
+      <button class="gb" id="reset" type="button">Căn giữa</button>
+      <button class="gb" id="applyAll" type="button">Áp cho tất cả</button>
+      <button class="gb" id="dlOne" type="button">Tải ảnh này</button>
     </div>
-    <div class="info" id="info">—</div>
-    <div class="strip" id="strip"></div>
-    <div class="bar">
-      <p class="note" id="sampleNote">Đang hiện ảnh và frame mẫu. Thêm ảnh của bạn để thay.</p>
-      <button class="btn sm" id="clearAll" type="button">Xoá hết ảnh</button>
+    <div class="tray">
+      <div class="meta">
+        <span id="info">—</span>
+        <span class="r"><span id="sampleNote"></span><button class="link" id="clearAll" type="button">Xoá hết ảnh</button></span>
+      </div>
+      <div class="strip" id="strip"></div>
     </div>
     <input type="file" id="photoIn" accept="image/*" multiple>
   </section>
 
   <aside>
-    <section class="box">
-      <h2>Frame <small>PNG có nền trong suốt</small></h2>
-      <div class="frames" id="frames"></div>
-      <label class="row two">Cách đặt ảnh
-        <select id="fit"><option value="cover">Lấp đầy khung (cắt bớt)</option><option value="contain">Vừa khung (giữ nguyên ảnh)</option></select>
-      </label>
-      <label class="row two">Lớp ảnh
-        <select id="layer"><option value="knock">Xoá nền giữa frame, ảnh hiện qua (frame nền đặc)</option><option value="under">Ảnh nằm dưới frame (frame có lỗ trong suốt)</option><option value="over">Ảnh nằm trên frame (frame nền đặc)</option></select>
-      </label>
-      <label class="row" id="padRow">Lề frame <input type="range" id="pad" min="0" max="30" step="0.5"><output id="padOut"></output></label>
-      <label class="row two">Màu nền <input type="color" id="bg" value="#ffffff"></label>
-      <input type="file" id="frameIn" accept="image/png,image/webp,image/*" multiple>
-    </section>
-
-    <section class="box">
-      <h2>Logo</h2>
-      <div class="logo-row">
-        <div class="logo-prev" id="logoPrev">Chưa có logo</div>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <button class="btn sm" id="logoPick" type="button">Chọn logo</button>
-          <button class="btn sm" id="logoDel" type="button">Bỏ logo</button>
+    <div class="scroll-y">
+      <section class="sec">
+        <h2>Frame <small>PNG, nền trong suốt hoặc nền đặc</small></h2>
+        <div class="frames" id="frames"></div>
+        <div class="lbl">Cách ghép ảnh với frame</div>
+        <div class="seg" data-k="layer">
+          <button type="button" data-v="knock">Xoá nền frame</button>
+          <button type="button" data-v="under">Ảnh dưới frame</button>
+          <button type="button" data-v="over">Ảnh trên frame</button>
         </div>
-        <div>
+        <p class="help" id="layerHelp"></p>
+        <label class="row" id="padRow">Lề frame <input type="range" id="pad" min="0" max="30" step="0.5"><output id="padOut"></output></label>
+        <div class="lbl">Đặt ảnh trong khung</div>
+        <div class="seg" data-k="fit">
+          <button type="button" data-v="cover">Lấp đầy (cắt bớt)</button>
+          <button type="button" data-v="contain">Vừa khung (đủ ảnh)</button>
+        </div>
+        <label class="row two">Màu nền <input type="color" id="bg" value="#ffffff"></label>
+        <input type="file" id="frameIn" accept="image/png,image/webp,image/*" multiple>
+      </section>
+
+      <section class="sec">
+        <h2>Logo</h2>
+        <div class="logo">
+          <div class="logo-prev" id="logoPrev" role="button" tabindex="0">+ Chọn logo</div>
+          <div class="acts">
+            <button class="gb" id="logoPick" type="button">Đổi logo</button>
+            <button class="gb" id="logoDel" type="button">Bỏ logo</button>
+          </div>
           <div class="pos" id="pos" role="group" aria-label="Vị trí logo"></div>
         </div>
-      </div>
-      <label class="row">Kích thước <input type="range" id="logoSize" min="3" max="60" step="1"><output id="logoSizeOut"></output></label>
-      <label class="row">Độ đậm <input type="range" id="logoOpacity" min="10" max="100" step="1"><output id="logoOpacityOut"></output></label>
-      <label class="row">Cách mép <input type="range" id="logoMargin" min="0" max="20" step="0.5"><output id="logoMarginOut"></output></label>
-      <input type="file" id="logoIn" accept="image/*">
-    </section>
+        <label class="row">Kích thước <input type="range" id="logoSize" min="3" max="60" step="1"><output id="logoSizeOut"></output></label>
+        <label class="row">Độ đậm <input type="range" id="logoOpacity" min="10" max="100" step="1"><output id="logoOpacityOut"></output></label>
+        <label class="row">Cách mép <input type="range" id="logoMargin" min="0" max="20" step="0.5"><output id="logoMarginOut"></output></label>
+        <input type="file" id="logoIn" accept="image/*">
+      </section>
 
-    <section class="box">
-      <h2>Xuất ảnh</h2>
-      <label class="row two">Dùng cho
-        <select id="preset">
-          <option value="fb">Facebook (2048px, ≤ 1 MB)</option>
-          <option value="web">Website (1600px, ≤ 300 KB)</option>
-          <option value="webs">Web nhẹ (1080px, ≤ 150 KB)</option>
-          <option value="orig">Giữ chất lượng gốc</option>
-          <option value="custom">Tuỳ chỉnh</option>
-        </select>
-      </label>
-      <label class="row two">Định dạng
-        <select id="fmt"><option value="jpeg">JPG</option><option value="webp">WebP (nhẹ hơn)</option><option value="png">PNG (không nén mất)</option></select>
-      </label>
-      <label class="row two">Cạnh dài tối đa
-        <select id="maxEdge"><option value="0">Giữ nguyên</option><option value="2560">2560 px</option><option value="2048">2048 px</option><option value="1600">1600 px</option><option value="1200">1200 px</option><option value="1080">1080 px</option><option value="800">800 px</option></select>
-      </label>
-      <label class="row">Chất lượng <input type="range" id="q" min="40" max="100" step="1"><output id="qOut"></output></label>
-      <label class="row two">Tối đa (KB)
-        <input type="number" id="maxKB" min="0" step="10" inputmode="numeric" placeholder="0 = không giới hạn">
-      </label>
-      <label class="row two">Tên file
-        <input type="text" id="prefix" placeholder="Tiền tố, ví dụ: shop_">
-      </label>
-      <button class="btn primary" id="exportAll" type="button">Xuất tất cả ảnh (ZIP)</button>
+      <section class="sec">
+        <h2>Xuất ảnh cho</h2>
+        <div class="cards" id="presets">
+          <button type="button" data-v="fb"><b>Facebook</b><span>2048px · dưới 1 MB</span></button>
+          <button type="button" data-v="web"><b>Website</b><span>1600px · dưới 300 KB</span></button>
+          <button type="button" data-v="webs"><b>Web nhẹ</b><span>1080px · dưới 150 KB</span></button>
+          <button type="button" data-v="orig"><b>Bản gốc</b><span>Giữ kích thước, nét nhất</span></button>
+        </div>
+        <details id="adv">
+          <summary>Tuỳ chỉnh nâng cao</summary>
+          <div class="in">
+            <div class="lbl">Định dạng</div>
+            <div class="seg" data-k="fmt">
+              <button type="button" data-v="jpeg">JPG</button>
+              <button type="button" data-v="webp">WebP</button>
+              <button type="button" data-v="png">PNG</button>
+            </div>
+            <label class="row two">Cạnh dài
+              <select id="maxEdge"><option value="0">Giữ nguyên</option><option value="2560">2560 px</option><option value="2048">2048 px</option><option value="1600">1600 px</option><option value="1200">1200 px</option><option value="1080">1080 px</option><option value="800">800 px</option></select>
+            </label>
+            <label class="row">Chất lượng <input type="range" id="q" min="40" max="100" step="1"><output id="qOut"></output></label>
+            <label class="row two">Tối đa KB <input type="number" id="maxKB" min="0" step="10" inputmode="numeric" placeholder="0 = không giới hạn"></label>
+            <label class="row two">Tên file <input type="text" id="prefix" placeholder="Tiền tố, ví dụ: shop_"></label>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <div class="ship">
+      <div class="sum"><span id="sum"></span><span id="sumSize"></span></div>
+      <button class="primary" id="exportAll" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span id="expLabel">Xuất ảnh</span></button>
       <div class="prog" id="prog"><i></i></div>
       <p class="note" id="expNote">Mỗi ảnh được nén tự động cho tới khi nhỏ hơn mức tối đa.</p>
-    </section>
+    </div>
   </aside>
 </div>
+<footer class="foot">
+  <span>Thiết kế và phát hành bởi <b>Lê Thiên An</b></span>
+  <span>Ảnh không rời khỏi máy bạn · Dùng tốt nhất trên Chrome, Edge, Safari</span>
+</footer>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -253,9 +360,10 @@ function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawNow
 async function drawNow() {
   const p = photos[cur];
   const ctx = cv.getContext('2d');
-  if (!p) { cv.width = 1; cv.height = 1; cv.style.width = '0px'; $('#info').textContent = 'Chưa có ảnh'; return; }
+  $('#empty').classList.toggle('show', !p);
+  if (!p) { cv.width = 1; cv.height = 1; cv.style.width = '0px'; cv.style.height = '0px'; $('#info').textContent = 'Chưa có ảnh'; $('#sumSize').textContent = ''; return; }
   const [bw, bh] = baseSize(p);
-  const vw = view.clientWidth - 16, vh = view.clientHeight - 52;
+  const vw = view.clientWidth - (innerWidth < 600 ? 32 : 136), vh = view.clientHeight - 40;
   const s = Math.min(vw / bw, vh / bh);
   const cw = Math.max(1, Math.round(bw * s)), ch = Math.max(1, Math.round(bh * s));
   const img = await previewBmp(p);
@@ -317,14 +425,17 @@ function estimate() {
   clearTimeout(estT);
   const p = photos[cur]; if (!p) return;
   const [W, H] = outSize(p);
-  $('#info').textContent = `Ảnh ${cur + 1}/${photos.length} · ${p.name} · ${W}×${H} px · đang tính dung lượng…`;
+  $('#info').innerHTML = ''; $('#info').append(Object.assign(document.createElement('strong'), {textContent: `Ảnh ${cur + 1}/${photos.length}`}), ` · ${p.name} · ${W}×${H} px`);
+  $('#sumSize').textContent = 'đang tính dung lượng…';
   const n = ++estN;
   estT = setTimeout(async () => {
     try {
       const r = await encode(await renderFull(p));
-      if (n !== estN) return;
+      if (n !== estN || !$('#info').lastChild) return;
       const sz = r.w && (r.w !== W) ? `${r.w}×${r.h} px` : `${W}×${H} px`;
-      $('#info').textContent = `Ảnh ${cur + 1}/${photos.length} · ${p.name} · ${sz} · ${kb(r.blob.size)} (${r.ext.toUpperCase()})` + (S.fmt === 'webp' && r.fmt !== 'webp' ? ' · trình duyệt này không xuất được WebP, đã dùng JPG' : '');
+      $('#info').lastChild.textContent = ` · ${p.name} · ${sz}`;
+      $('#sumSize').innerHTML = ''; $('#sumSize').append('khoảng ', Object.assign(document.createElement('b'), {textContent: kb(r.blob.size)}), ' / ảnh');
+      if (S.fmt === 'webp' && r.fmt !== 'webp') $('#sumSize').append(' (trình duyệt không hỗ trợ WebP, dùng JPG)');
     } catch (e) { if (n === estN) $('#info').textContent = 'Không đọc được ảnh này.'; }
   }, 650);
 }
@@ -414,14 +525,16 @@ function dropPhoto(p) { URL.revokeObjectURL(p.thumb); const b = cache.get(p.id);
 
 function renderStrip() {
   const st = $('#strip');
-  st.innerHTML = photos.map((p, i) => `<button type="button" class="thumb${i === cur ? ' on' : ''}" data-i="${i}" aria-label="Ảnh ${i + 1}"><img alt="" src="${p.thumb}"><span class="x" data-del="${i}" role="button" aria-label="Xoá ảnh">×</span></button>`).join('')
-    + `<label class="add" for="photoIn">+ Thêm ảnh</label>`;
+  st.innerHTML = photos.map((p, i) => `<button type="button" class="thumb${i === cur ? ' on' : ''}" data-i="${i}" aria-label="Ảnh ${i + 1}"><img alt="" src="${p.thumb}"><span class="n">${i + 1}</span><span class="x" data-del="${i}" role="button" aria-label="Xoá ảnh">×</span></button>`).join('')
+    + `<label class="add" for="photoIn"><div><em>+</em>Thêm ảnh</div></label>`;
+  $('#prev').disabled = cur <= 0; $('#next').disabled = cur >= photos.length - 1;
+  $('#exportAll').disabled = !photos.length; $('#dlOne').disabled = !photos.length;
   const on = st.querySelector('.on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
-  $('#exportAll').textContent = photos.length > 1 ? `Xuất tất cả ${photos.length} ảnh (ZIP)` : 'Xuất ảnh';
+  $('#expLabel').textContent = photos.length > 1 ? `Xuất ${photos.length} ảnh (ZIP)` : 'Xuất ảnh';
 }
 function updateNote() {
   const sp = photos.some(p => p.sample), sf = frames.some(f => f.sample && f.id === frameId);
-  $('#sampleNote').textContent = sp || sf ? `Đang hiện ${sp && sf ? 'ảnh và frame' : sp ? 'ảnh' : 'frame'} mẫu. ${sp ? 'Thêm ảnh của bạn để thay.' : 'Tải frame của bạn lên ở cột bên.'}` : `${photos.length} ảnh`;
+  $('#sampleNote').textContent = sp || sf ? `Đang hiện ${sp && sf ? 'ảnh và frame' : sp ? 'ảnh' : 'frame'} mẫu. ${sp ? 'Thêm ảnh của bạn để thay.' : 'Tải frame của bạn lên ở cột bên.'}` : '';
 }
 $('#strip').addEventListener('click', e => {
   const d = e.target.closest('[data-del]');
@@ -466,6 +579,12 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' && cur < photos.length - 1) { cur++; renderStrip(); draw(); }
   if (e.key === 'ArrowLeft' && cur > 0) { cur--; renderStrip(); draw(); }
 });
+$('#prev').addEventListener('click', () => { if (cur > 0) { cur--; renderStrip(); draw(); } });
+$('#next').addEventListener('click', () => { if (cur < photos.length - 1) { cur++; renderStrip(); draw(); } });
+['prev', 'next'].forEach(id => $('#' + id).addEventListener('pointerdown', e => e.stopPropagation()));
+const zoomBy = f => { const p = photos[cur]; if (p) { p.adj.z = Math.min(3, Math.max(0.3, p.adj.z * f)); draw(); } };
+$('#zIn').addEventListener('click', () => zoomBy(1.1));
+$('#zOut').addEventListener('click', () => zoomBy(1 / 1.1));
 new ResizeObserver(draw).observe(view);
 
 /* ---------- frames ---------- */
@@ -481,7 +600,7 @@ async function makeFrame(blob, name, id, sample) {
 function renderFrames() {
   $('#frames').innerHTML = `<button type="button" class="fr none${frameId === null ? ' on' : ''}" data-f="">Không frame</button>`
     + frames.map(f => `<button type="button" class="fr${f.id === frameId ? ' on' : ''}" data-f="${f.id}" title="${f.name.replace(/[&<>"']/g, '')}"><img alt="" src="${f.url}">${f.sample ? '' : `<span class="x" data-delf="${f.id}" role="button" aria-label="Xoá frame">×</span>`}</button>`).join('')
-    + `<label class="fr addf" for="frameIn">+ Tải frame</label>`;
+    + `<label class="fr addf" for="frameIn"><div><em>+</em>Tải frame</div></label>`;
 }
 $('#frames').addEventListener('click', e => {
   const d = e.target.closest('[data-delf]');
@@ -539,10 +658,12 @@ async function cutFrame(f) {
 async function setLogo(blob) {
   if (logo) { URL.revokeObjectURL(logo.url); logo.bmp.close && logo.bmp.close(); }
   logo = blob ? {blob, bmp: await createImageBitmap(blob), url: URL.createObjectURL(blob)} : null;
-  $('#logoPrev').innerHTML = logo ? `<img alt="Logo" src="${logo.url}">` : 'Chưa có logo';
+  $('#logoPrev').innerHTML = logo ? `<img alt="Logo" src="${logo.url}">` : '+ Chọn logo';
   $('#logoDel').disabled = !logo;
 }
 $('#logoPick').addEventListener('click', () => $('#logoIn').click());
+$('#logoPrev').addEventListener('click', () => $('#logoIn').click());
+$('#logoPrev').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#logoIn').click(); } });
 $('#logoIn').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { await setLogo(f); put('logo', f); draw(); } catch (er) { toast('Không đọc được logo'); } });
 $('#logoDel').addEventListener('click', async () => { await setLogo(null); put('logo', null); draw(); });
 const POS = ['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br'];
@@ -551,20 +672,30 @@ function renderPos() { $('#pos').innerHTML = POS.map((p, i) => `<button type="bu
 $('#pos').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; S.logoPos = b.dataset.p; saveS(); renderPos(); draw(); });
 
 /* ---------- settings bindings ---------- */
-const KEYS = ['fit', 'layer', 'pad', 'bg', 'logoSize', 'logoOpacity', 'logoMargin', 'preset', 'fmt', 'maxEdge', 'q', 'maxKB', 'prefix'];
+const KEYS = ['pad', 'bg', 'logoSize', 'logoOpacity', 'logoMargin', 'maxEdge', 'q', 'maxKB', 'prefix'];
 const NUM = new Set(['pad', 'logoSize', 'logoOpacity', 'logoMargin', 'maxEdge', 'q', 'maxKB']);
 const fmtOut = {pad: v => v + '%', logoSize: v => v + '%', logoOpacity: v => v + '%', logoMargin: v => v + '%', q: v => v};
+const LAYER_HELP = {knock: 'Nền màu đặc ở giữa frame được xoá, ảnh hiện qua, hoạ tiết frame nằm trên ảnh.', under: 'Dành cho frame PNG có sẵn phần trong suốt ở giữa.', over: 'Ảnh đặt đè lên giữa frame, chừa viền theo “Lề frame”.'};
+const PRESET_NAME = {fb: 'Facebook', web: 'Website', webs: 'Web nhẹ', orig: 'Bản gốc', custom: 'Tuỳ chỉnh'};
 function syncUI() {
+  document.querySelectorAll('.seg[data-k]').forEach(g => g.querySelectorAll('button').forEach(b => { const on = String(S[g.dataset.k]) === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
+  document.querySelectorAll('#presets button').forEach(b => { const on = S.preset === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('#layerHelp').textContent = LAYER_HELP[S.layer] || '';
+  const fn = {jpeg: 'JPG', webp: 'WebP', png: 'PNG'}[S.fmt];
+  $('#sum').innerHTML = ''; $('#sum').append(Object.assign(document.createElement('b'), {textContent: PRESET_NAME[S.preset] || ''}), ` · ${fn} · ${S.maxEdge ? S.maxEdge + 'px' : 'giữ kích thước'}${S.maxKB && S.fmt !== 'png' ? ' · ≤ ' + S.maxKB + ' KB' : ''}`);
   $('#padRow').style.display = S.layer === 'over' ? '' : 'none';
   KEYS.forEach(k => { const el = $('#' + k); if (el) el.value = S[k]; const o = $('#' + k + 'Out'); if (o) o.textContent = fmtOut[k](S[k]); });
 }
-KEYS.forEach(k => $('#' + k).addEventListener('input', e => {
-  S[k] = NUM.has(k) ? +e.target.value || 0 : e.target.value;
+function setK(k, v) {
+  S[k] = v;
   if (k === 'preset' && PRESETS[S.preset]) Object.assign(S, PRESETS[S.preset]);
   if (['fmt', 'maxEdge', 'q', 'maxKB'].includes(k)) S.preset = 'custom';
   saveS(); syncUI();
   if (k === 'layer' && S.layer === 'knock') cutFrame(activeFrame()).then(draw); else draw();
-}));
+}
+KEYS.forEach(k => $('#' + k).addEventListener('input', e => setK(k, NUM.has(k) ? +e.target.value || 0 : e.target.value)));
+document.querySelectorAll('.seg[data-k]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setK(g.dataset.k, b.dataset.v); }));
+$('#presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setK('preset', b.dataset.v); });
 
 /* ---------- export ---------- */
 let busy = false;
