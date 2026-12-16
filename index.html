@@ -191,6 +191,14 @@ background:linear-gradient(180deg,#1cb0f2,var(--sky-d));box-shadow:0 1px 2px rgb
 .foot b{color:var(--ink);font-weight:500}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);background:light-dark(#1c2733,#e6ebf0);color:light-dark(#fff,#111e2e);padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(520px,calc(100% - 32px));opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 10px 30px rgba(16,42,67,.25);z-index:9}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;cursor:pointer}
+.check input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--sky);flex:none}
+.check span{display:flex;flex-direction:column}
+.check small{font-size:12px;color:var(--mute);font-weight:300}
+.empty .pick{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.empty label.gb{display:inline-flex;align-items:center}
+.gb.wide{width:100%}
+.gb[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -210,7 +218,7 @@ background:linear-gradient(180deg,#1cb0f2,var(--sky-d));box-shadow:0 1px 2px rgb
       <canvas id="cv" aria-label="Ảnh xem trước"></canvas>
       <button class="nav prev" id="prev" type="button" aria-label="Ảnh trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="nav next" id="next" type="button" aria-label="Ảnh sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg></button>
-      <label class="empty" id="empty" for="photoIn"><div><b>Kéo thả ảnh vào đây</b><span>hoặc bấm để chọn nhiều ảnh cùng lúc</span></div></label>
+      <div class="empty" id="empty"><div><b>Kéo thả ảnh hoặc thư mục vào đây</b><span>hoặc</span><div class="pick"><label class="gb" for="photoIn">Chọn ảnh</label><label class="gb" for="folderIn">Chọn thư mục</label></div></div></div>
     </div>
     <div class="dock">
       <div class="zoom">
@@ -232,6 +240,7 @@ background:linear-gradient(180deg,#1cb0f2,var(--sky-d));box-shadow:0 1px 2px rgb
       <div class="strip" id="strip"></div>
     </div>
     <input type="file" id="photoIn" accept="image/*" multiple>
+    <input type="file" id="folderIn" webkitdirectory directory multiple>
   </section>
 
   <aside>
@@ -279,7 +288,7 @@ background:linear-gradient(180deg,#1cb0f2,var(--sky-d));box-shadow:0 1px 2px rgb
           <button type="button" data-v="fb"><b>Facebook</b><span>2048px · dưới 1 MB</span></button>
           <button type="button" data-v="web"><b>Website</b><span>1600px · dưới 300 KB</span></button>
           <button type="button" data-v="webs"><b>Web nhẹ</b><span>1080px · dưới 150 KB</span></button>
-          <button type="button" data-v="orig"><b>Bản gốc</b><span>Giữ kích thước, nét nhất</span></button>
+          <button type="button" data-v="orig"><b>Giữ nguyên</b><span>Ảnh gốc, nét nhất</span></button>
         </div>
         <details id="adv">
           <summary>Tuỳ chỉnh nâng cao</summary>
@@ -295,6 +304,7 @@ background:linear-gradient(180deg,#1cb0f2,var(--sky-d));box-shadow:0 1px 2px rgb
             </label>
             <label class="row">Chất lượng <input type="range" id="q" min="40" max="100" step="1"><output id="qOut"></output></label>
             <label class="row two">Tối đa KB <input type="number" id="maxKB" min="0" step="10" inputmode="numeric" placeholder="0 = không giới hạn"></label>
+            <label class="check"><input type="checkbox" id="keep"><span>Giữ độ phân giải gốc của ảnh<small>Frame được phóng theo ảnh, ảnh không bị thu nhỏ theo frame</small></span></label>
             <label class="row two">Tên file <input type="text" id="prefix" placeholder="Tiền tố, ví dụ: shop_"></label>
           </div>
         </details>
@@ -304,6 +314,7 @@ background:linear-gradient(180deg,#1cb0f2,var(--sky-d));box-shadow:0 1px 2px rgb
     <div class="ship">
       <div class="sum"><span id="sum"></span><span id="sumSize"></span></div>
       <button class="primary" id="exportAll" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span id="expLabel">Xuất ảnh</span></button>
+      <button class="gb wide" id="toDir" type="button" hidden>Lưu thẳng vào thư mục trên máy</button>
       <div class="prog" id="prog"><i></i></div>
       <p class="note" id="expNote">Mỗi ảnh được nén tự động cho tới khi nhỏ hơn mức tối đa.</p>
     </div>
@@ -320,10 +331,10 @@ background:linear-gradient(180deg,#1cb0f2,var(--sky-d));box-shadow:0 1px 2px rgb
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const PRESETS = {
-  fb:   {fmt:'jpeg', maxEdge:2048, q:88, maxKB:1000},
-  web:  {fmt:'webp', maxEdge:1600, q:82, maxKB:300},
-  webs: {fmt:'webp', maxEdge:1080, q:78, maxKB:150},
-  orig: {fmt:'jpeg', maxEdge:0,    q:95, maxKB:0}
+  fb:   {fmt:'jpeg', maxEdge:2048, q:88, maxKB:1000, keep:false},
+  web:  {fmt:'webp', maxEdge:1600, q:82, maxKB:300, keep:false},
+  webs: {fmt:'webp', maxEdge:1080, q:78, maxKB:150, keep:false},
+  orig: {fmt:'jpeg', maxEdge:0,    q:100, maxKB:0, keep:true}
 };
 const DEF = {fit:'cover', bg:'#ffffff', logoPos:'br', logoSize:16, logoOpacity:100, logoMargin:3, layer:'under', pad:7, preset:'fb', ...PRESETS.fb, prefix:''};
 let S = {...DEF};
@@ -357,7 +368,16 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('s
 
 /* ---------- drawing ---------- */
 const activeFrame = () => frames.find(f => f.id === frameId) || null;
-function baseSize(p) { const f = activeFrame(); return f ? [f.w, f.h] : [p.w, p.h]; }
+function baseSize(p) {
+  const f = activeFrame();
+  if (!f) return [p.w, p.h];
+  if (S.keep) {
+    // scale the frame up so the photo keeps its own pixels inside it
+    const k = S.fit === 'cover' ? Math.min(p.w / f.w, p.h / f.h) : Math.max(p.w / f.w, p.h / f.h);
+    if (k > 1) return [Math.round(f.w * k), Math.round(f.h * k)];
+  }
+  return [f.w, f.h];
+}
 
 function compose(ctx, W, H, img, adj) {
   const f = activeFrame();
@@ -537,21 +557,24 @@ function makeZip(files) {
 
 function outName(p, ext, used) {
   const base = (S.prefix || '') + p.name.replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, '_');
-  let n = base + '.' + ext, i = 2;
-  while (used.has(n.toLowerCase())) n = `${base}_${i++}.${ext}`;
+  const dir = p.dir ? p.dir.replace(/[\\:*?"<>|]+/g, '_') + '/' : '';
+  let n = dir + base + '.' + ext, i = 2;
+  while (used.has(n.toLowerCase())) n = `${dir}${base}_${i++}.${ext}`;
   used.add(n.toLowerCase());
   return n;
 }
 
 /* ---------- adding photos ---------- */
 async function addPhotos(list) {
-  const files = [...list].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|heic|avif)$/i.test(f.name));
-  if (!files.length) return;
+  const relPath = f => f._path || f.webkitRelativePath || f.name;
+  const files = [...list].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|heic|avif)$/i.test(f.name))
+    .sort((a, b) => relPath(a).localeCompare(relPath(b), 'vi', {numeric: true}));
+  if (!files.length) { toast('Không tìm thấy ảnh nào.'); return; }
   if (photos.some(p => p.sample)) { photos.filter(p => p.sample).forEach(dropPhoto); photos = []; cur = 0; }
   let bad = 0, i = 0;
   for (const f of files) {
     i++; $('#info').textContent = `Đang đọc ảnh ${i}/${files.length}…`;
-    try { photos.push(await makePhoto(f, f.name)); } catch (e) { bad++; }
+    try { const p = await makePhoto(f, f.name); p.dir = relPath(f).split('/').slice(0, -1).join('/'); photos.push(p); } catch (e) { bad++; }
     if (i === 1 || i % 6 === 0) renderStrip();
   }
   renderStrip(); updateNote(); draw();
@@ -572,7 +595,7 @@ function dropPhoto(p) { URL.revokeObjectURL(p.thumb); const b = cache.get(p.id);
 function renderStrip() {
   const st = $('#strip');
   st.innerHTML = photos.map((p, i) => `<button type="button" class="thumb${i === cur ? ' on' : ''}" data-i="${i}" aria-label="Ảnh ${i + 1}"><img alt="" src="${p.thumb}"><span class="n">${i + 1}</span><span class="x" data-del="${i}" role="button" aria-label="Xoá ảnh">×</span></button>`).join('')
-    + `<label class="add" for="photoIn"><div><em>+</em>Thêm ảnh</div></label>`;
+    + `<label class="add" for="photoIn"><div><em>+</em>Thêm ảnh</div></label><label class="add" for="folderIn"><div><em>+</em>Thư mục</div></label>`;
   $('#prev').disabled = cur <= 0; $('#next').disabled = cur >= photos.length - 1;
   $('#exportAll').disabled = !photos.length; $('#dlOne').disabled = !photos.length;
   const on = st.querySelector('.on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
@@ -588,12 +611,26 @@ $('#strip').addEventListener('click', e => {
   const t = e.target.closest('.thumb'); if (t) { cur = +t.dataset.i; renderStrip(); draw(); }
 });
 $('#photoIn').addEventListener('change', e => { addPhotos(e.target.files); e.target.value = ''; });
+$('#folderIn').addEventListener('change', e => { addPhotos(e.target.files); e.target.value = ''; });
+// read dropped folders too
+async function droppedFiles(dt) {
+  const items = [...(dt.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (!items.length || !items.some(e => e.isDirectory)) return [...dt.files];
+  const out = [];
+  const walk = async (entry, path) => {
+    if (entry.isFile) { const f = await new Promise((res, rej) => entry.file(res, rej)); f._path = path + f.name; out.push(f); return; }
+    const rd = entry.createReader();
+    for (;;) { const batch = await new Promise((res, rej) => rd.readEntries(res, rej)); if (!batch.length) break; for (const e of batch) await walk(e, path + entry.name + '/'); }
+  };
+  for (const e of items) { try { await walk(e, ''); } catch (er) {} }
+  return out;
+}
 $('#clearAll').addEventListener('click', () => { photos.forEach(dropPhoto); photos = []; cur = 0; renderStrip(); updateNote(); draw(); });
 
 /* drop files anywhere on the preview */
 ['dragenter', 'dragover'].forEach(t => view.addEventListener(t, e => { e.preventDefault(); view.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(t => view.addEventListener(t, e => { e.preventDefault(); view.classList.remove('over'); }));
-view.addEventListener('drop', e => addPhotos(e.dataTransfer.files));
+view.addEventListener('drop', async e => addPhotos(await droppedFiles(e.dataTransfer)));
 document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', e => e.preventDefault());
 
@@ -722,12 +759,13 @@ const KEYS = ['pad', 'bg', 'logoSize', 'logoOpacity', 'logoMargin', 'maxEdge', '
 const NUM = new Set(['pad', 'logoSize', 'logoOpacity', 'logoMargin', 'maxEdge', 'q', 'maxKB']);
 const fmtOut = {pad: v => v + '%', logoSize: v => v + '%', logoOpacity: v => v + '%', logoMargin: v => v + '%', q: v => v};
 const LAYER_HELP = {knock: 'Nền màu đặc ở giữa frame được xoá, ảnh hiện qua, hoạ tiết frame nằm trên ảnh.', under: 'Dành cho frame PNG có sẵn phần trong suốt ở giữa.', over: 'Ảnh đặt đè lên giữa frame, chừa viền theo “Lề frame”.'};
-const PRESET_NAME = {fb: 'Facebook', web: 'Website', webs: 'Web nhẹ', orig: 'Bản gốc', custom: 'Tuỳ chỉnh'};
+const PRESET_NAME = {fb: 'Facebook', web: 'Website', webs: 'Web nhẹ', orig: 'Giữ nguyên chất lượng', custom: 'Tuỳ chỉnh'};
 function syncUI() {
+  $('#keep').checked = !!S.keep;
   document.querySelectorAll('[data-k]').forEach(g => g.querySelectorAll('button').forEach(b => { const on = String(S[g.dataset.k]) === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
   document.querySelectorAll('#presets button').forEach(b => { const on = S.preset === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const fn = {jpeg: 'JPG', webp: 'WebP', png: 'PNG'}[S.fmt];
-  $('#sum').innerHTML = ''; $('#sum').append(Object.assign(document.createElement('b'), {textContent: PRESET_NAME[S.preset] || ''}), ` · ${fn} · ${S.maxEdge ? S.maxEdge + 'px' : 'giữ kích thước'}${S.maxKB && S.fmt !== 'png' ? ' · ≤ ' + S.maxKB + ' KB' : ''}`);
+  $('#sum').innerHTML = ''; $('#sum').append(Object.assign(document.createElement('b'), {textContent: PRESET_NAME[S.preset] || ''}), ` · ${fn} · ${S.keep && !S.maxEdge ? 'độ phân giải gốc' : S.maxEdge ? S.maxEdge + 'px' : 'giữ kích thước'}${S.maxKB && S.fmt !== 'png' ? ' · ≤ ' + S.maxKB + ' KB' : ''}`);
   $('#padRow').style.display = S.layer === 'over' ? '' : 'none';
   KEYS.forEach(k => { const el = $('#' + k); if (el) el.value = S[k]; const o = $('#' + k + 'Out'); if (o) o.textContent = fmtOut[k](S[k]); });
 }
@@ -738,16 +776,17 @@ function setK(k, v) {
   saveS(); syncUI();
   if (k === 'layer' && S.layer === 'knock') cutFrame(activeFrame()).then(draw); else draw();
 }
+$('#keep').addEventListener('change', e => { S.keep = e.target.checked; S.preset = 'custom'; saveS(); syncUI(); draw(); });
 KEYS.forEach(k => $('#' + k).addEventListener('input', e => setK(k, NUM.has(k) ? +e.target.value || 0 : e.target.value)));
 document.querySelectorAll('[data-k]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setK(g.dataset.k, b.dataset.v); }));
 $('#presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setK('preset', b.dataset.v); });
 
 /* ---------- export ---------- */
 let busy = false;
-async function exportList(list) {
+async function exportList(list, toDir) {
   if (busy || !list.length) return;
   busy = true;
-  const btns = ['#exportAll', '#dlOne'].map($); btns.forEach(b => b.disabled = true);
+  const btns = ['#exportAll', '#dlOne', '#toDir'].map($); btns.forEach(b => b.disabled = true);
   const prog = $('#prog'), bar = prog.firstElementChild;
   prog.style.display = 'block'; bar.style.width = '0';
   const used = new Set(), out = [];
@@ -763,7 +802,17 @@ async function exportList(list) {
     await sleep(0);
   }
   try {
-    if (out.length === 1) await saveFile(out[0].name, out[0].blob);
+    if (toDir && out.length) {
+      $('#expNote').textContent = 'Đang ghi vào thư mục…';
+      for (const o of out) {
+        const parts = o.name.split('/'); let d = toDir;
+        for (const seg of parts.slice(0, -1)) d = await d.getDirectoryHandle(seg, {create: true});
+        const w = await (await d.getFileHandle(parts.at(-1), {create: true})).createWritable();
+        await w.write(o.blob); await w.close();
+      }
+      toast(`Đã lưu ${out.length} ảnh vào thư mục ${toDir.name}`);
+    }
+    else if (out.length === 1) await saveFile(out[0].name.split('/').pop(), out[0].blob);
     else if (out.length) {
       $('#expNote').textContent = 'Đang đóng gói ZIP…';
       const files = [];
@@ -777,6 +826,14 @@ async function exportList(list) {
   setTimeout(() => prog.style.display = 'none', 1500);
 }
 $('#exportAll').addEventListener('click', () => exportList(photos));
+// direct "save into a folder" where the browser allows it (Chrome/Edge, not inside a frame)
+const canDir = 'showDirectoryPicker' in window && window.self === window.top;
+$('#toDir').hidden = !canDir;
+$('#toDir').addEventListener('click', async () => {
+  if (!photos.length) return;
+  let d; try { d = await window.showDirectoryPicker({mode: 'readwrite'}); } catch (e) { if (e && e.name !== 'AbortError') toast('Trình duyệt không cho lưu vào thư mục, hãy dùng nút Xuất ZIP.'); return; }
+  exportList(photos, d);
+});
 $('#dlOne').addEventListener('click', () => photos[cur] && exportList([photos[cur]]));
 
 /* ---------- samples ---------- */
